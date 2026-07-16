@@ -1,16 +1,21 @@
-nfsen-ng-docker
-Docker setup for running nfsen-ng (Netflow visualizer) and nfdump (Netflow/Sflow collector) together with support for mutiple sources.
+version: '2'
 
-Installation
-git pull https://github.com/dircr/nfsen-ng-docker.git
-verify ports and paths in docker-compose.yaml
-Usage
-fill source.conf
-csv style file with format : "device;port;proto"
-where:
-device is a display name like 'my-awesome-router'
-port is a uniq value in-between 9000-9099
-proto is sflow or nflow depending on your device capabilities)
-docker-compose up -d
-browse to http://localhost:81
-=> additonally, you may add/remove lines in sources.conf... you need then to restart the stack by issuing 'docker-compose restart'
+services:
+
+  nfsen:
+    build: nfsen-ng
+    ports:
+    - 81:80
+    volumes:
+    - ./profiles-data:/var/nfdump/profiles-data
+    - ./sources.conf:/tmp/sources.conf:ro
+    restart: unless-stopped
+    
+  nfdump:
+    build: nfdump
+    ports:
+    - 9000-9099:9000-9099/udp
+    volumes:
+    - ./profiles-data:/data
+    - ./sources.conf:/tmp/sources.conf:ro
+    restart: unless-stopped
